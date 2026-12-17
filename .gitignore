@@ -1,0 +1,30 @@
+# Rust build & target artifacts
+**/target/
+**/*.rs.bk
+**/*.exe
+**/*.pdb
+**/*.dll
+**/*.rlib
+**/*.rmeta
+
+# Media, renders and Camtasia heavy binaries (produced locally or stored in Drive)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.mp3
+*.wav
+*.tscproj
+*.backup_*.tscproj
+episodios/
+
+# Persistent memory ephemeral FTS5 cache & secrets
+memoria/.cache/
+.env
+.env.*
+
+# Python & OS noise
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

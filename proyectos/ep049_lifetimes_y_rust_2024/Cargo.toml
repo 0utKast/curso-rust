@@ -1,0 +1,10 @@
+[package]
+name = "ep049_lifetimes_y_rust_2024"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+authors = ["Jesus Conde <https://videotutoriales.com/>"]
+description = "Episodio 049 del Curso de Rust: Lifetimes en profundidad, comparativa C/C++, Rust 2024 Edition y desafio zero-copy."
+
+[lints.rust]
+unsafe_code = "forbid"

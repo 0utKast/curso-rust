@@ -1,0 +1,17 @@
+[package]
+name = "gestor_cli"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gestor = { path = "../gestor" }
+
+
+
+
+
+
+
+
+
+

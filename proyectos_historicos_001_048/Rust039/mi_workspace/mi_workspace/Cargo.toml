@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "herramientas",
+    "app"
+]
+resolver = "3"

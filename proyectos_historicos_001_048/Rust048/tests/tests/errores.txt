@@ -1,0 +1,21 @@
+PS C:\Users\educa\proyectos_rust\tests> cargo test
+warning: field `value` is never read
+  --> src\lib.rs:31:5
+   |
+30 | pub struct Guess {
+   |            ----- field in this struct
+31 |     value: i32,
+   |     ^^^^^
+   |
+   = note: `#[warn(dead_code)]` on by default
+
+warning: function `internal_adder` is never used
+  --> src\lib.rs:59:4
+   |
+59 | fn internal_adder(a: i32, b: i32) -> i32 {
+   |    ^^^^^^^^^^^^^^
+
+warning: `rust_testing_tutorial` (lib) generated 2 warnings
+warning: `rust_testing_tutorial` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests src\lib.rs (target\debug\deps\rust_testing_tutorial-0220699958b23625.exe)

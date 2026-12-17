@@ -1,0 +1,20 @@
+---
+trigger: model_decision
+description: "Reglas de montaje en Camtasia 10.0 (4K @ 60 fps), muestreo nativo de color para enmarcados, rangeEnd en bytes UTF-8, edición quirúrgica in-place y validación estricta de metadatos de YouTube Studio (0 ocurrencias de < y >)."
+---
+
+# Reglas de Camtasia 10.0 y Publicación YouTube (`CursoRust`)
+
+1. **Parámetros maestros de Camtasia 10.0:**
+   - Lienzo `3840x2160 @ 60 fps` (`editRate = 705600000`, `1 frame = 11760000` ticks). Todos los tiempos deben ser múltiplos exactos de `11760000`.
+   - 5 pistas estándar: `Track 0` (Música fondo `Nuclear Baby.mp3` con intro limpia y fade-out `1.40 s`), `Track 1` (Locución Jesús Conde con `WinCompression` + `Emphasize 0.98`), `Track 2` (Slides 4K + Placas de código 4K + capturas, con `GradientWipe` `0.50 s` entre uniones `IMFile`), `Track 3` (Enmarcados `anim_drawnperfectrectangle.svg` sincronizados con Scribe), `Track 4` (Rótulos de libros/autores O'Reilly y detalles).
+2. **Armonía cromática de enmarcados (`Callout`):**
+   - Muestrear con `PIL.Image` un color de acento **que ya exista en la propia diapositiva** activa en ese instante con contraste suficiente sobre el fondo local (prohibido usar colores neón arbitrarios desconectados de la lámina).
+3. **Integridad de rótulos UTF-8:**
+   - Calcular siempre `rangeEnd = len(text.encode("utf-8"))` en todos los `textAttributes` de Camtasia (nunca `len(text)`), para evitar letras finales cortadas cuando haya acentos, `ñ` o rayas `—`.
+4. **Edición quirúrgica *in-place* (prohibido regenerar tras entrega):**
+   - Una vez entregado el `.tscproj` inicial al usuario, está prohibido ejecutar `build_camtasia_rust.py` desde cero (`--force-reset-from-scratch`). Cualquier ajuste posterior se hace mediante parche JSON quirúrgico tras crear copia `.backup_YYYYMMDD_HHMMSS.tscproj`.
+5. **Metadatos de YouTube Studio (`0` `<` y `0` `>`):**
+   - En Rust abundan genéricos (`Option<T>`, `Vec<T>`, `Result<T, E>`) y flechas (`->`). YouTube Studio rechaza guardar títulos o descripciones con `<` o `>`.
+   - Sustituir siempre `->` por `→`, `<-` por `←`, y reescribir genéricos en prosa o usar paréntesis/corchetes seguros donde proceda. Validar siempre con `scripts/auditar_tscproj_rust.py --youtube-meta <archivo>`.
+   - Incluir siempre `https://videotutoriales.com/` (enlace plano sin `<` ni `>`) y el enlace al repositorio GitHub y lista del curso.
