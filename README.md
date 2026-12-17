@@ -20,9 +20,9 @@ Repositorio oficial de código fuente, prácticas, desafíos resueltos y materia
 
 - [`proyectos_historicos_001_048/`](proyectos_historicos_001_048/) — Código fuente y materiales prácticos importados de los primeros **48 episodios** del curso (Capítulos 1 a 11).
 - [`proyectos/`](proyectos/) — Proyectos Cargo verificados en **Rust 2024 Edition** a partir del relanzamiento (Episodio **049** en adelante):
-  - [`ep049_lifetimes_y_rust_2024/`](proyectos/ep049_lifetimes_y_rust_2024/) — Lifetimes en profundidad (`'a`, elisión, structs con referencias, `'static`), novedades Rust 2024 (`use<'a>`) y **Desafío 049: Parser *Zero-Copy* de Logs**.
+  - [`ep049_lifetimes_y_rust_2024/`](proyectos/ep049_lifetimes_y_rust_2024/) — Lifetimes en profundidad (`'a`, elisión, structs con referencias, `'static`), novedades Rust 2024 (`use<'a>`) y **Desafío 049: Parser *Zero-Copy* de Logs** ([Ver Episodio 49 en YouTube 4K60](https://youtu.be/dKnXTls9_hc)).
 - [`planificacion/`](planificacion/) — Hoja de ruta maestra (`Ep. 049 → 093`), Biblia Visual 4K y Diccionario Fonético.
-- [`scripts/`](scripts/) — Herramientas reutilizables de producción 4K (`render_code_slides_4k.py`, `normalizar_y_qa_slides.py`, `automatizar_locucion_es.py`, `build_camtasia_rust.py`, `auditar_tscproj_rust.py`).
+- [`scripts/`](scripts/) — Herramientas reutilizables de producción 4K (`render_code_slides_4k.py`, `normalizar_y_qa_slides.py`, `automatizar_locucion_es.py`, `build_camtasia_rust.py`, `auditar_tscproj_rust.py`, `subir_youtube_rust.py`).
 - [`memoria/`](memoria/MEMORIA_INDICE.md) — Memoria técnica persistente del proyecto (arquitectura de 4 capas L0–L3).
 
 ---
