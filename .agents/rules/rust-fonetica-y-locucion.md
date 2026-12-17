@@ -18,3 +18,5 @@ description: "Reglas de locución en español con ElevenLabs (voz Jesús Conde P
    - Escribir símbolos y operadores como palabras naturales en español cuando sea necesario para que la lectura sea fluida (por ejemplo, evitar signos sueltos `&mut` o `'a` sin contexto hablado claro; usar adaptaciones fonéticas probadas como `trait` / `creit` o `rustc` según el diccionario).
 4. **Scribe palabra por palabra:**
    - Tras ensamblar el máster de locución, generar `es_*_scribe_words.json` con ElevenLabs Scribe para sincronizar diapositivas, placas de código y enmarcados al milisegundo.
+5. **Referencias editoriales sin numeración interna de capítulos de libro:**
+   - Se deben citar libros y autores O'Reilly como fuentes de autoridad, pero **prohibido mencionar en locución o diapositivas números de capítulo internos de un libro** (p. ej. *"en el capítulo 12"*) cuando la numeración de episodios del curso sea distinta (~Ep. 49/50). En cierres o avances de temas futuros, referirse siempre de forma genérica (*"en próximos episodios"*).
