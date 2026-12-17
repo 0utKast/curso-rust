@@ -1,7 +1,7 @@
 use ep049_lifetimes_y_rust_2024::{
     Extracto, RegistroLog, el_mas_largo, el_mas_largo_con_anuncio, elegir_principal,
-    filtrar_errores_zero_copy, filtrar_palabras_largas, mensaje_estatico,
-    parsear_log_zero_copy, primera_palabra,
+    es_error_critico_rust2024, filtrar_errores_zero_copy, filtrar_palabras_largas,
+    mensaje_estatico, parsear_log_zero_copy, primera_palabra,
 };
 
 #[test]
@@ -84,4 +84,15 @@ fn test_desafio_049_filtrar_errores_zero_copy_independiente_del_filtro() {
     assert_eq!(resultados.len(), 2);
     assert_eq!(resultados[0].modulo, "net");
     assert_eq!(resultados[1].modulo, "disk");
+}
+
+#[test]
+fn test_rust_2024_let_chains_error_critico() {
+    let critico = "[2026-12-17T05:00:02Z] ERROR borrow_checker: vida util insuficiente";
+    let otro = "[2026-12-17T05:00:05Z] ERROR ffi_bridge: puntero nulo";
+    let info = "[2026-12-17T05:00:01Z] INFO borrow_checker: todo ok";
+
+    assert!(es_error_critico_rust2024(critico));
+    assert!(!es_error_critico_rust2024(otro));
+    assert!(!es_error_critico_rust2024(info));
 }

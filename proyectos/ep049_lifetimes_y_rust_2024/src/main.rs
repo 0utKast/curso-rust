@@ -1,6 +1,7 @@
 use ep049_lifetimes_y_rust_2024::{
-    Extracto, el_mas_largo, el_mas_largo_con_anuncio, elegir_principal, filtrar_errores_zero_copy,
-    filtrar_palabras_largas, mensaje_estatico, parsear_log_zero_copy, primera_palabra,
+    Extracto, el_mas_largo, el_mas_largo_con_anuncio, elegir_principal, es_error_critico_rust2024,
+    filtrar_errores_zero_copy, filtrar_palabras_largas, mensaje_estatico, parsear_log_zero_copy,
+    primera_palabra,
 };
 
 fn main() {
@@ -65,4 +66,10 @@ linea corrupta sin formato
     for err in errores {
         println!("    - [{}] ({}) -> {}", err.timestamp, err.modulo, err.mensaje);
     }
+
+    let critico = lote.lines().nth(1).unwrap_or("");
+    println!(
+        "[10] Rust 2024 let-chains es_error_critico_rust2024 -> {}",
+        es_error_critico_rust2024(critico)
+    );
 }

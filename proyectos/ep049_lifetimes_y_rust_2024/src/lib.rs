@@ -90,6 +90,20 @@ pub fn filtrar_palabras_largas<'a>(
         .filter(move |w| w.len() >= min_real)
 }
 
+/// **Novedad Rust 2024 Edition (`if let` chains):**
+///
+/// En Rust 2024 podemos encadenar múltiples `let` con condiciones booleanas mediante `&&`
+/// dentro de un único `if`, evitando la pirámide de `if let` anidados.
+pub fn es_error_critico_rust2024(linea: &str) -> bool {
+    if let Some(reg) = parsear_log_zero_copy(linea)
+        && reg.nivel.eq_ignore_ascii_case("ERROR")
+        && reg.modulo == "borrow_checker"
+    {
+        return true;
+    }
+    false
+}
+
 // ============================================================================
 // SOLUCIÓN DEL DESAFÍO 049: Parser Zero-Copy de Logs Estructurados
 // ============================================================================
