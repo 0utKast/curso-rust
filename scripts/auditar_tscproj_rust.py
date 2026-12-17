@@ -104,13 +104,51 @@ def audit_tscproj(tscproj_path: pathlib.Path) -> int:
         if (a.get("_type") == "IMFile" or b.get("_type") == "IMFile") and (a["id"], b["id"]) not in t2_trans:
             errors.append(f"Falta GradientWipe en Track 2 entre {a['id']} y {b['id']}")
 
+    for m in t2_medias:
+        du = m["duration"]
+        params = m.get("parameters", {})
+        for pk in ("scale0", "scale1", "translation0", "translation1"):
+            pv = params.get(pk)
+            if isinstance(pv, dict) and "keyframes" in pv:
+                for kf in pv["keyframes"]:
+                    kt, ke, kd = kf.get("time", 0), kf.get("endTime", 0), kf.get("duration", 0)
+                    if kt % TICKS_PER_FRAME != 0 or ke % TICKS_PER_FRAME != 0 or kd % TICKS_PER_FRAME != 0:
+                        errors.append(f"Track 2 id={m['id']} {pk} keyframe no múltiplo de frame")
+                    if kt < 0 or ke > du or ke < kt:
+                        errors.append(f"Track 2 id={m['id']} {pk} keyframe fuera de [0..{du}] ({kt}..{ke})")
+
+    def _num(v: object, default: float = 0.0) -> float:
+        if isinstance(v, (int, float)):
+            return float(v)
+        if isinstance(v, dict):
+            return float(v.get("defaultValue", default))
+        return default
+
     for ti in (3, 4):
         for m in tracks[ti].get("medias", []):
             d = m.get("def", {})
             if d.get("kind") == "TypeWinSVG":
-                r, g, b = d.get("borderColorRed", 0.0), d.get("borderColorGreen", 0.0), d.get("borderColorBlue", 0.0)
+                r = _num(d.get("borderColorRed", 0.0))
+                g = _num(d.get("borderColorGreen", 0.0))
+                b = _num(d.get("borderColorBlue", 0.0))
                 if max(r, g, b) > 0.94:
                     errors.append(f"Track {ti} id={m['id']} color demasiado chillón > 0.94")
+                p = m.get("parameters", {})
+                sx = _num(p.get("scale0"), 1.0)
+                sy = _num(p.get("scale1"), 1.0)
+                tx = _num(p.get("translation0"), 0.0)
+                ty = _num(p.get("translation1"), 0.0)
+                cx = 1920.0 + tx
+                cy = 1080.0 - ty
+                bw = _num(d.get("width"), 960.0) * 0.80 * sx
+                bh = _num(d.get("height"), 540.0) * 0.80 * sy
+                x1, x2 = cx - bw / 2.0, cx + bw / 2.0
+                y1, y2 = cy - bh / 2.0, cy + bh / 2.0
+                if x1 < -25.0 or y1 < -25.0 or x2 > W + 25.0 or y2 > H + 25.0:
+                    errors.append(
+                        f"Track {ti} id={m['id']} ({m.get('attributes',{}).get('ident','')}) "
+                        f"SVG 0.80 fuera de canvas 4K: [{int(x1)},{int(y1)},{int(x2)},{int(y2)}]"
+                    )
             elif d.get("kind") == "remix":
                 exp_len = len(d.get("text", "").encode("utf-8"))
                 kfs = d.get("textAttributes", {}).get("keyframes", [])

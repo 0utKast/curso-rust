@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import pathlib
 import sys
 from typing import Iterable
@@ -39,29 +40,39 @@ def parse_line_ranges(spec: str | None) -> set[int]:
 
 
 def colorize_cargo_output(raw: str) -> str:
-    """Colorea líneas clave de terminal Cargo/rustc en HTML limpio."""
+    """Colorea líneas clave de terminal Cargo/rustc en HTML limpio por fila medible."""
     out_lines: list[str] = []
-    for line in raw.splitlines():
-        esc = html.escape(line)
+    for idx, line in enumerate(raw.splitlines()):
+        indent_len = len(line) - len(line.lstrip(" "))
+        indent_html = html.escape(line[:indent_len])
+        body = line[indent_len:]
+        esc = html.escape(body)
         stripped = line.lstrip()
-        if stripped.startswith("Compiling ") or stripped.startswith("Finished ") or stripped.startswith("Running "):
-            out_lines.append(f'<span class="term-green">{esc}</span>')
+        if not body:
+            inner = '<span class="term-text">&nbsp;</span>'
+        elif stripped.startswith("Compiling ") or stripped.startswith("Finished ") or stripped.startswith("Running "):
+            inner = f'<span class="term-text term-green">{esc}</span>'
         elif stripped.startswith("test ") and stripped.endswith("... ok"):
-            prefix = html.escape(line[:-2])
-            out_lines.append(f"{prefix}<span class=\"term-green\">ok</span>")
+            prefix = html.escape(body[:-2])
+            inner = f'<span class="term-text">{prefix}<span class="term-green">ok</span></span>'
         elif stripped.startswith("test ") and "FAILED" in stripped:
-            out_lines.append(f'<span class="term-red">{esc}</span>')
+            inner = f'<span class="term-text term-red">{esc}</span>'
         elif stripped.startswith("test result: ok"):
-            out_lines.append(f'<span class="term-green">{esc}</span>')
+            inner = f'<span class="term-text term-green">{esc}</span>'
         elif stripped.startswith("error") or stripped.startswith("FAILED"):
-            out_lines.append(f'<span class="term-red">{esc}</span>')
+            inner = f'<span class="term-text term-red">{esc}</span>'
         elif stripped.startswith("warning"):
-            out_lines.append(f'<span class="term-amber">{esc}</span>')
+            inner = f'<span class="term-text term-amber">{esc}</span>'
         elif stripped.startswith("PS ") or stripped.startswith("$ "):
-            out_lines.append(f'<span class="term-cyan">{esc}</span>')
+            inner = f'<span class="term-text term-cyan">{esc}</span>'
         else:
-            out_lines.append(esc)
-    return "\n".join(out_lines)
+            inner = f'<span class="term-text">{esc}</span>'
+        out_lines.append(
+            f'<div class="term-row" data-tidx="{idx}">'
+            f'<span class="term-indent">{indent_html}</span>{inner}'
+            f"</div>"
+        )
+    return "".join(out_lines)
 
 
 def build_html_document(
@@ -74,6 +85,8 @@ def build_html_document(
     highlight_lines: set[int],
     terminal_text: str | None,
     font_size_px: int,
+    term_height_px: int = 255,
+    term_font_size_px: int = 15,
 ) -> str:
     all_lines = code_text.splitlines()
     end_idx = len(all_lines) if end_line is None else min(len(all_lines), end_line)
@@ -86,13 +99,16 @@ def build_html_document(
     rendered_rows: list[str] = []
     for offset, raw_line in enumerate(slice_lines):
         lineno = start_line + offset
-        # Highlight single line cleanly
-        line_html = highlight(raw_line if raw_line else " ", lexer, formatter).rstrip("\n")
+        indent_len = len(raw_line) - len(raw_line.lstrip(" "))
+        indent_html = html.escape(raw_line[:indent_len])
+        body_part = raw_line[indent_len:]
+        line_html = highlight(body_part if body_part else " ", lexer, formatter).rstrip("\n")
         hl_cls = " hl" if lineno in highlight_lines else ""
         rendered_rows.append(
-            f'<div class="code-row{hl_cls}">'
+            f'<div class="code-row{hl_cls}" data-line="{lineno}">'
             f'<span class="ln">{lineno:>4}</span>'
-            f'<span class="code-line">{line_html}</span>'
+            f'<span class="code-line"><span class="indent">{indent_html}</span>'
+            f'<span class="code-text">{line_html}</span></span>'
             f"</div>"
         )
 
@@ -105,7 +121,7 @@ def build_html_document(
             <span class="term-tab active">TERMINAL · CARGO</span>
             <span class="term-badge">Verificado en compilación</span>
           </div>
-          <pre class="term-body">{term_html}</pre>
+          <div class="term-body">{term_html}</div>
         </section>
         """
 
@@ -236,7 +252,7 @@ def build_html_document(
     font-weight: 700;
   }}
   .terminal-panel {{
-    height: 255px;
+    height: {term_height_px}px;
     background: #14181F;
     border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 12px;
@@ -269,13 +285,16 @@ def build_html_document(
   }}
   .term-body {{
     flex: 1;
-    padding: 12px 18px;
+    padding: 10px 18px;
     font-family: "Cascadia Code", "Consolas", monospace;
     font-variant-ligatures: none;
-    font-size: 15px;
-    line-height: 1.38;
+    font-size: {term_font_size_px}px;
+    line-height: 1.35;
     color: #CBD5E1;
     overflow: hidden;
+    white-space: pre-wrap;
+  }}
+  .term-row {{
     white-space: pre-wrap;
   }}
   .term-green {{ color: #4ADE80; font-weight: 600; }}
@@ -329,7 +348,86 @@ def build_html_document(
 """
 
 
-def render_png_4k(html_content: str, out_png: pathlib.Path) -> None:
+_EXTRACT_LAYOUT_JS = """
+() => {
+  const scale = 2.0;
+  const r2a = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return [
+      Math.round(r.left * scale),
+      Math.round(r.top * scale),
+      Math.round(r.right * scale),
+      Math.round(r.bottom * scale)
+    ];
+  };
+  const lines = {};
+  document.querySelectorAll('.code-row').forEach(row => {
+    const ln = row.getAttribute('data-line');
+    const txt = row.querySelector('.code-text');
+    const lnSpan = row.querySelector('.ln');
+    const tr = txt ? txt.getBoundingClientRect() : row.getBoundingClientRect();
+    const rowR = row.getBoundingClientRect();
+    const lnR = lnSpan ? lnSpan.getBoundingClientRect() : rowR;
+    lines[ln] = {
+      text_4k: [
+        Math.round(tr.left * scale),
+        Math.round(rowR.top * scale),
+        Math.round(tr.right * scale),
+        Math.round(rowR.bottom * scale)
+      ],
+      row_4k: [
+        Math.round(lnR.left * scale),
+        Math.round(rowR.top * scale),
+        Math.round(Math.max(tr.right, lnR.right) * scale),
+        Math.round(rowR.bottom * scale)
+      ]
+    };
+  });
+  const termLines = [];
+  document.querySelectorAll('.term-row').forEach(row => {
+    const idx = parseInt(row.getAttribute('data-tidx'), 10);
+    const txt = row.querySelector('.term-text');
+    const tr = txt ? txt.getBoundingClientRect() : row.getBoundingClientRect();
+    const rowR = row.getBoundingClientRect();
+    termLines.push({
+      index: idx,
+      text: row.textContent || "",
+      rect_4k: [
+        Math.round(tr.left * scale),
+        Math.round(rowR.top * scale),
+        Math.round(tr.right * scale),
+        Math.round(rowR.bottom * scale)
+      ],
+      row_4k: [
+        Math.round(rowR.left * scale),
+        Math.round(rowR.top * scale),
+        Math.round(tr.right * scale),
+        Math.round(rowR.bottom * scale)
+      ]
+    });
+  });
+  const ed = document.querySelector('.editor-panel');
+  const cb = document.querySelector('.code-body');
+  const tp = document.querySelector('.terminal-panel');
+  const tb = document.querySelector('.term-body');
+  return {
+    width_4k: 3840,
+    height_4k: 2160,
+    editor_panel: r2a(ed),
+    code_body: r2a(cb),
+    code_overflow_px: cb ? Math.round((cb.scrollHeight - cb.clientHeight) * scale) : 0,
+    terminal_panel: r2a(tp),
+    term_body: r2a(tb),
+    term_overflow_px: tb ? Math.round((tb.scrollHeight - tb.clientHeight) * scale) : 0,
+    lines: lines,
+    terminal_lines: termLines
+  };
+}
+"""
+
+
+def render_png_4k(html_content: str, out_png: pathlib.Path, layout_json_path: pathlib.Path | None = None) -> dict:
     out_png.parent.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = None
@@ -343,8 +441,13 @@ def render_png_4k(html_content: str, out_png: pathlib.Path) -> None:
             browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=2)
         page.set_content(html_content, wait_until="load")
+        layout = page.evaluate(_EXTRACT_LAYOUT_JS)
         page.screenshot(path=str(out_png), type="png")
         browser.close()
+    if layout_json_path is None:
+        layout_json_path = out_png.with_name(f"{out_png.stem}_layout.json")
+    layout_json_path.write_text(json.dumps(layout, ensure_ascii=False, indent=2), encoding="utf-8")
+    return layout
 
 
 def main() -> None:
@@ -359,6 +462,8 @@ def main() -> None:
     parser.add_argument("--highlight", default=None, help="Rangos de líneas a resaltar, ej. 5-12,18.")
     parser.add_argument("--terminal-file", default=None, help="Archivo de texto con salida real de cargo run/test.")
     parser.add_argument("--font-size", type=int, default=18, help="Tamaño de fuente en CSS px (escalado 2x a 4K).")
+    parser.add_argument("--terminal-height", type=int, default=255, help="Altura del panel de terminal en CSS px.")
+    parser.add_argument("--terminal-font-size", type=int, default=15, help="Tamaño de fuente de terminal en CSS px.")
     args = parser.parse_args()
 
     src_path = pathlib.Path(args.source).resolve()
@@ -386,10 +491,15 @@ def main() -> None:
         highlight_lines=hl_lines,
         terminal_text=term_text,
         font_size_px=args.font_size,
+        term_height_px=args.terminal_height,
+        term_font_size_px=args.terminal_font_size,
     )
     out_path = pathlib.Path(args.output).resolve()
-    render_png_4k(doc, out_path)
-    print(f"[4K CODE SLIDE OK] {out_path}")
+    layout = render_png_4k(doc, out_path)
+    print(
+        f"[4K CODE SLIDE OK] {out_path} | code_overflow={layout['code_overflow_px']}px "
+        f"| term_overflow={layout['term_overflow_px']}px"
+    )
 
 
 if __name__ == "__main__":

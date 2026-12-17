@@ -31,6 +31,7 @@ W, H = 3840, 2160
 TRANS_WIPE_TICKS = int(round(0.50 * FPS)) * TICKS_PER_FRAME
 DRAW_FADE_TICKS = int(round(0.85 * FPS)) * TICKS_PER_FRAME
 FADE_OUT_TICKS = int(round(1.40 * FPS)) * TICKS_PER_FRAME
+SVG_INNER_RATIO = 0.80  # anim_drawnperfectrectangle.svg: path M 10 10 L 10 90 L 90 90 L 90 10 Z
 SVG_PATH = pathlib.Path(r"C:\Program Files\TechSmith\Camtasia\Media\Studio\Callouts\anim_drawnperfectrectangle.svg")
 
 
@@ -108,8 +109,9 @@ def make_rect_callout(
     assert dur >= 15 * TICKS_PER_FRAME, f"Callout muy corto ({label})"
     tx = (x1 + x2) / 2.0 - 1920.0
     ty = 1080.0 - (y1 + y2) / 2.0
-    sx = (x2 - x1) / 960.0
-    sy = (y2 - y1) / 540.0
+    # Compensar el margen interno 10%..90% del SVG (80% util) para encajar exacto en rect_4k
+    sx = (x2 - x1) / (960.0 * SVG_INNER_RATIO)
+    sy = (y2 - y1) / (540.0 * SVG_INNER_RATIO)
     r, g, b = rgb01
     return {
         "id": ids.next(),
@@ -146,6 +148,92 @@ def make_rect_callout(
         "metadata": {},
         "animationTracks": {},
     }
+
+
+def transform_rect_for_zoom(rect_4k: list[int], zoom_state: tuple[float, float, float]) -> list[int]:
+    """Proyecta un rectángulo 4K [x1,y1,x2,y2] a coordenadas de pantalla bajo (Z, tx, ty)."""
+    z, tx, ty = zoom_state
+    x1, y1, x2, y2 = rect_4k
+    sx1 = int(round(1920.0 + tx + z * (x1 - 1920.0)))
+    sx2 = int(round(1920.0 + tx + z * (x2 - 1920.0)))
+    sy1 = int(round(1080.0 - ty + z * (y1 - 1080.0)))
+    sy2 = int(round(1080.0 - ty + z * (y2 - 1080.0)))
+    return [sx1, sy1, sx2, sy2]
+
+
+def compute_safe_zoom_pan(
+    target_rect_4k: list[int],
+    margin_x: int = 110,
+    margin_y: int = 90,
+    max_zoom: float = 2.15,
+) -> tuple[float, float, float]:
+    """Calcula (Z, tx, ty) asegurando cero recortes del bloque objetivo y cero bordes negros."""
+    bx1, by1, bx2, by2 = target_rect_4k
+    bw = max(1.0, float(bx2 - bx1))
+    bh = max(1.0, float(by2 - by1))
+    z = min(max_zoom, (W - 2.0 * margin_x) / bw, (H - 2.0 * margin_y) / bh)
+    if z < 1.08:
+        return (1.0, 0.0, 0.0)
+
+    cx = (bx1 + bx2) / 2.0
+    cy = (by1 + by2) / 2.0
+    safe_pad = 40.0
+    for _ in range(16):
+        max_tx = 1920.0 * (z - 1.0)
+        max_ty = 1080.0 * (z - 1.0)
+        tx = max(-max_tx, min(max_tx, (1920.0 - cx) * z))
+        ty = max(-max_ty, min(max_ty, (cy - 1080.0) * z))
+        sx1, sy1, sx2, sy2 = transform_rect_for_zoom([bx1, by1, bx2, by2], (z, tx, ty))
+        if sx1 >= safe_pad and sy1 >= safe_pad and sx2 <= W - safe_pad and sy2 <= H - safe_pad:
+            return (round(z, 6), round(tx, 6), round(ty, 6))
+        z *= 0.94
+        if z < 1.08:
+            return (1.0, 0.0, 0.0)
+    return (1.0, 0.0, 0.0)
+
+
+def attach_zoom_pan_animations(
+    media: dict,
+    steps: list[dict[str, Any]],
+    anim_s: float = 0.55,
+) -> None:
+    """Añade keyframes animados de Zoom & Pan (scale0/scale1/translation0/translation1 + visual track).
+
+    Cada paso en `steps` es {"at_s": float_segundos_locales_clip, "zoom": (z, tx, ty), opcional "anim_s": float}.
+    """
+    clip_dur = int(media["duration"])
+    if not steps:
+        media["parameters"] = {}
+        media["animationTracks"] = {}
+        return
+
+    visual_segs: list[dict[str, Any]] = []
+    kf_map: dict[str, list[dict[str, Any]]] = {k: [] for k in ("scale0", "scale1", "translation0", "translation1")}
+    prev_end = -1
+    for st in sorted(steps, key=lambda x: x["at_s"]):
+        t0 = max(prev_end + TICKS_PER_FRAME if prev_end >= 0 else 0, s2t(float(st["at_s"])))
+        ad = max(12 * TICKS_PER_FRAME, s2t(float(st.get("anim_s", anim_s))))
+        t1 = t0 + ad
+        if t1 > clip_dur:
+            continue
+        z, tx, ty = st["zoom"]
+        vals = {"scale0": round(z, 6), "scale1": round(z, 6), "translation0": round(tx, 6), "translation1": round(ty, 6)}
+        for k, v in vals.items():
+            kf_map[k].append({"endTime": t1, "time": t0, "value": v, "interp": "eioe", "duration": ad})
+        visual_segs.append({"endTime": t1, "duration": ad, "range": [t0, ad], "interp": "eioe"})
+        prev_end = t1
+
+    if not visual_segs:
+        media["parameters"] = {}
+        media["animationTracks"] = {}
+        return
+
+    defaults = {"scale0": 1.0, "scale1": 1.0, "translation0": 0.0, "translation1": 0.0}
+    media["parameters"] = {
+        k: {"type": "double", "defaultValue": defaults[k], "keyframes": kf_map[k]}
+        for k in ("translation0", "translation1", "scale0", "scale1")
+    }
+    media["animationTracks"] = {"visual": visual_segs}
 
 
 def make_text_badge(ids: IdGen, label: str, text: str, start_s: float, end_s: float, x_4k: float = 0.0, y_4k: float = -880.0) -> dict:
