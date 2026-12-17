@@ -18,7 +18,7 @@ import subprocess
 import sys
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -226,13 +226,29 @@ def build_project(manifest_path: pathlib.Path, out_tscproj: pathlib.Path, force_
     shutil.copy2(vo_src, proj_dir / vo_name)
     vo_dur, vo_sr, vo_ch = probe_audio(proj_dir / vo_name)
     vo_id = ids.next()
+    now_mod = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
     source_bin.append(
         {
             "id": vo_id,
             "src": vo_name,
             "rect": [0, 0, 0, 0],
+            "lastMod": now_mod,
             "loudnessNormalization": True,
-            "sourceTracks": [{"range": [0, int(math.floor(vo_dur * 10000000))], "type": 2, "editRate": 10000000, "sampleRate": vo_sr, "numChannels": vo_ch}],
+            "sourceTracks": [{
+                "range": [0, int(math.floor(vo_dur * 10000000))],
+                "type": 2,
+                "editRate": 10000000,
+                "trackRect": [0, 0, 0, 0],
+                "sampleRate": vo_sr,
+                "bitDepth": 0,
+                "numChannels": vo_ch,
+                "integratedLUFS": -19.5,
+                "peakLevel": 0.88,
+                "tag": 0,
+                "metaData": f"{vo_name};",
+                "parameters": {},
+            }],
+            "metadata": {"timeAdded": f"{now_mod}.000000"},
         }
     )
     meta_map[vo_name] = {"id": vo_id, "duration": vo_dur, "channels": vo_ch}
@@ -248,8 +264,23 @@ def build_project(manifest_path: pathlib.Path, out_tscproj: pathlib.Path, force_
                 "id": bg_id,
                 "src": bg_src.name,
                 "rect": [0, 0, 0, 0],
+                "lastMod": now_mod,
                 "loudnessNormalization": True,
-                "sourceTracks": [{"range": [0, int(math.floor(bg_dur * 10000000))], "type": 2, "editRate": 10000000, "sampleRate": bg_sr, "numChannels": bg_ch}],
+                "sourceTracks": [{
+                    "range": [0, int(math.floor(bg_dur * 10000000))],
+                    "type": 2,
+                    "editRate": 10000000,
+                    "trackRect": [0, 0, 0, 0],
+                    "sampleRate": bg_sr,
+                    "bitDepth": 0,
+                    "numChannels": bg_ch,
+                    "integratedLUFS": -19.5,
+                    "peakLevel": 0.88,
+                    "tag": 0,
+                    "metaData": f"{bg_src.name};",
+                    "parameters": {},
+                }],
+                "metadata": {"timeAdded": f"{now_mod}.000000"},
             }
         )
         meta_map[bg_src.name] = {"id": bg_id, "duration": bg_dur, "channels": bg_ch, "fname": bg_src.name}
@@ -268,8 +299,23 @@ def build_project(manifest_path: pathlib.Path, out_tscproj: pathlib.Path, force_
                 "id": sid,
                 "src": fname,
                 "rect": [0, 0, W, H],
+                "lastMod": now_mod,
                 "loudnessNormalization": True,
-                "sourceTracks": [{"range": [0, 1], "type": 1, "editRate": 10000000, "trackRect": [0, 0, W, H]}],
+                "sourceTracks": [{
+                    "range": [0, 1],
+                    "type": 1,
+                    "editRate": 10000000,
+                    "trackRect": [0, 0, W, H],
+                    "sampleRate": 0,
+                    "bitDepth": 24,
+                    "numChannels": 0,
+                    "integratedLUFS": 100.0,
+                    "peakLevel": -1.0,
+                    "tag": 0,
+                    "metaData": f"{fname};",
+                    "parameters": {},
+                }],
+                "metadata": {"timeAdded": f"{now_mod}.000000"},
             }
         )
         meta_map[fname] = {"id": sid}
@@ -365,11 +411,25 @@ def build_project(manifest_path: pathlib.Path, out_tscproj: pathlib.Path, force_
         "height": float(H),
         "version": "10.0",
         "editRate": EDIT_RATE,
+        "authoringClientName": {"name": "Camtasia", "platform": "Windows", "version": "2027.0.1"},
         "sourceBin": source_bin,
         "timeline": {
             "id": ids.next(),
             "sceneTrack": {"scenes": [{"csml": {"tracks": tracks}}]},
             "trackAttributes": [{"ident": "", "audioMuted": False, "videoHidden": False, "magnetic": False, "matte": 0, "solo": False} for _ in range(5)],
+            "captionAttributes": {
+                "enabled": True,
+                "fontName": "Arial",
+                "fontSize": 64,
+                "backgroundColor": [0, 0, 0, 191],
+                "foregroundColor": [255, 255, 255, 255],
+                "lang": "es",
+                "alignment": 0,
+                "defaultFontSize": True,
+                "opacity": 0.5,
+                "backgroundEnabled": True,
+                "backgroundOnlyAroundText": True,
+            },
             "gain": 1.0,
             "parameters": {"volume": 1.0},
             "markers": [],

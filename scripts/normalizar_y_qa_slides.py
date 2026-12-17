@@ -87,8 +87,8 @@ def sample_harmonic_colors(slides: list[pathlib.Path], out_json: pathlib.Path) -
         quantized: Counter[tuple[int, int, int]] = Counter()
         for r, g, b in pixels:
             h, s, v = colorsys.rgb_to_hsv(r / 255.0, g / 255.0, b / 255.0)
-            # Filtrar fondos muy oscuros, blancos lavados y grises sin saturación
-            if v < 0.30 or s < 0.22:
+            # Filtrar fondos oscuros, blancos lavados y grises sin saturación para asegurar acentos legibles
+            if v < 0.50 or s < 0.35:
                 continue
             qr = min(230, max(20, (r // 16) * 16 + 8))
             qg = min(230, max(20, (g // 16) * 16 + 8))
