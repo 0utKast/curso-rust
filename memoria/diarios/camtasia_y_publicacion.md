@@ -39,10 +39,10 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `camtasi
 - **Fecha:** `2026-12-17`
 - **Ámbito:** `camtasia_y_publicacion`
 - **Entorno / Herramientas:** `Windows / Camtasia 10.0 / Python 3.13 / CursoRust Ep 049`
-- **Ocurrencias:** `1`
+- **Ocurrencias:** `2`
 - **Regla Promovida:** `Ninguna`
 - **Síntoma / Log Exacto:** Los recuadros anim_drawnperfectrectangle.svg quedaban desplazados o encogidos ~10% respecto al target y no existia Zoom & Pan coordinado en placas de codigo ni desenrollado de dicts al auditar tras edicion manual.
 - **Trampa Semántica (Hipótesis Descartadas):** Asumir que anim_drawnperfectrectangle.svg ocupa el 100% de sus 960x540 nominales y que todos los atributos JSON guardados por Camtasia tras edicion manual siguen siendo floats escalares.
 - **Causa Raíz:** anim_drawnperfectrectangle.svg dibuja el trazado entre 10% y 90% del viewBox 100x100 (80% util), por lo que escalar por 960x540 encogia el borde hacia dentro. Ademas, Camtasia envuelve borderColor* y scale/translation editados en UI como dicts {defaultValue, interp:'eioe'}.
 - **Solución Determinista:** Aplicar SVG_INNER_RATIO = 0.80 (dividiendo ancho/alto por 768.0 y 432.0 en make_rect_callout), animar Zoom & Pan en Track 2 con compute_safe_zoom_pan() y attach_zoom_pan_animations() (animationTracks.visual + keyframes interp='eioe'), proyectar Track 3 via transform_rect_for_zoom() sobre mesetas estables de zoom y usar _num() en auditar_tscproj_rust.py para desempaquetar defaultValue en parámetros editados manualmente en UI.
-- **Evidencia de Verificación (Provenance):** Inspeccion directa de anim_drawnperfectrectangle.svg + BlendModePreview.tscproj + auditar_tscproj_rust.py (0 errores) + verify_immutability.py + 7 hojas ep049_zoom_proof_01..07.jpg verificadas visualmente.
+- **Evidencia de Verificación (Provenance):** Inspeccion directa de anim_drawnperfectrectangle.svg + BlendModePreview.tscproj + auditar_tscproj_rust.py (0 errores) + verify_immutability.py + 7 hojas ep049_zoom_proof_01..07.jpg verificadas visualmente. | Recurrencia #2 (2026-12-17): Validado en vivo en Camtasia por Jesús Conde (Ep 049): el uso de Zoom & Pan en placas de código hace el seguimiento mucho más claro; adoptado como estándar exitoso para futuros episodios.
