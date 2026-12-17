@@ -31,3 +31,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `estilo_
 - **Causa Raíz:** Estimar a ojo coordenadas de codigo sobre hojas 2x2 introducia desviaciones de 40-170 px y altura fija .terminal-panel=255px cortaba salidas largas de rustc E0597 y 8/8 cargo test.
 - **Solución Determinista:** Envoltorio .code-text sin sangria inicial y .term-row indexado en build_html_document; extraccion automatica Playwright de bounding boxes 4K y scrollHeight-clientHeight hacia <stem>_layout.json; ajuste dedicado de --terminal-height/--terminal-font-size en slide_09 (340/13), slide_25 (345/11) y slide_26 (185/15) hasta lograr 0px overflow en las 9 placas.
 - **Evidencia de Verificación (Provenance):** rerender_code_slides_ep049.py: 9/9 placas con code_overflow=0px y term_overflow=0px + lectura visual de slide_09, slide_25 y slide_26 en 4K.
+
+---
+
+## [RUST-EP-009] Regla Zero Phantom Reference: correspondencia visual-narrativa estricta en codigo y terminal
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-17`
+- **Ámbito:** `estilo_visual_y_slides`
+- **Entorno / Herramientas:** `CursoRust / Ep 049 slide_11 (12:07-12:29) / Camtasia 10.0 + rustc/clippy 1.100.1`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** En el minuto 12:13 (slide_11) la narracion citaba cargo clippy y needless_lifetimes mientras en pantalla el zoom y el recuadro seguian fijos sobre codigo limpio sin mostrar Clippy en ninguna parte.
+- **Trampa Semántica (Hipótesis Descartadas):** Subrayar lineas del codigo limpio ya corregido cuando la narracion explica un warning del compilador o de Clippy esperando que el alumno lo imagine sin verlo en pantalla.
+- **Causa Raíz:** Slide 11 solo mostraba src/lib.rs corregido (sin terminal ni diagnostico Clippy) y mantenia zoom y subrayado sobre el codigo limpio mientras el audio explicaba needless_lifetimes, causando desconcierto al espectador al buscar una advertencia ausente en pantalla.
+- **Solución Determinista:** Aplicar la regla Zero Phantom Reference: siempre que la locucion mencione una salida de cargo/clippy o variante alternativa sobre codigo ya corregido, capturar la salida real en capturas_cargo/, incluir panel TERMINAL CARGO con term_overflow_px == 0 manteniendo fijas las coordenadas del codigo superior, y anadir un segundo keyframe de Zoom & Pan hacia la terminal con callouts proyectados sobre el diagnostico real.
+- **Evidencia de Verificación (Provenance):** Captura real cargo clippy needless_lifetimes en temp crate, render slide_11 con code_overflow=0px y term_overflow=0px (coordenadas L36-L38 identicas [218,1164..1317,2011]), auditar_tscproj_rust.py (0 errores), verify_immutability_1213.py OK y verificacion visual de slide11_clippy_proof.jpg.

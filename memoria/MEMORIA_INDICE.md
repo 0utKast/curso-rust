@@ -7,7 +7,7 @@
 | `camtasia_y_publicacion` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`camtasia_y_publicacion.md`](diarios/camtasia_y_publicacion.md) |
 | `codigo_y_toolchain` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`codigo_y_toolchain.md`](diarios/codigo_y_toolchain.md) |
 | `curriculo_y_fuentes` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`curriculo_y_fuentes.md`](diarios/curriculo_y_fuentes.md) |
-| `estilo_visual_y_slides` | 2 (2 VERIFIED / 0 PROVISIONAL) | [`estilo_visual_y_slides.md`](diarios/estilo_visual_y_slides.md) |
+| `estilo_visual_y_slides` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`estilo_visual_y_slides.md`](diarios/estilo_visual_y_slides.md) |
 | `locucion_y_fonetica` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`locucion_y_fonetica.md`](diarios/locucion_y_fonetica.md) |
 
 ## Mapa Compacto de Entradas Activas
@@ -19,3 +19,4 @@
 - `RUST-EP-006` [V x1] Calibracion PIL HSV (v>=0.50, s>=0.35) y auditoria completa de Ca...
 - `RUST-EP-007` [V x1] Calibracion 0.80 SVG y Zoom-Pan animado con proyeccion de callout...
 - `RUST-EP-008` [V x1] Extraccion DOM exacta (*_layout.json) y compuerta cero-overflow e...
+- `RUST-EP-009` [V x1] Regla Zero Phantom Reference: correspondencia visual-narrativa es...

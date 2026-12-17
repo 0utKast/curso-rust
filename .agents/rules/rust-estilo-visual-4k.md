@@ -17,3 +17,6 @@ description: "Biblia visual 4K (3840x2160) para CursoRust: división estricta en
 3. **Compuerta obligatoria de QA visual:**
    - Normalizar todas las láminas a `3840x2160` PNG y generar hojas de contacto `2x2` (`scripts/normalizar_y_qa_slides.py`).
    - Inspeccionar visualmente todas las láminas con `read_file` antes de montar en Camtasia para descartar cualquier errata ortográfica o artefacto.
+4. **Correspondencia Visual-Narrativa Estricta (*Zero Phantom Reference*):**
+   - Nunca narrar ni subrayar una salida de herramienta, advertencia de compilador/Clippy, firma alternativa o símbolo si ese artefacto exacto no está **visiblemente renderizado en pantalla y dentro del encuadre activo de zoom** en ese instante.
+   - Si la locución cita un diagnóstico o contraste (p. ej. `cargo clippy --needless_lifetimes` sobre código ya corregido), capturar la salida real mediante `cargo` / `rustc`, renderizar el panel `TERMINAL · CARGO` integrado en la propia placa sin recortes (`term_overflow_px == 0`) y hacer *pan* hacia él en Camtasia en el segundo exacto en que se nombra. El alumno jamás debe buscar en vano un elemento inexistente en las líneas subrayadas.
