@@ -30,14 +30,32 @@ DEFAULT_TOKEN_PATH = pathlib.Path(r"C:\Users\educa\.gemini\secrets\youtube_token
 PORTAL_URL = "https://videotutoriales.com/"
 
 
-def parse_youtube_meta(meta_path: pathlib.Path) -> tuple[str, str]:
+def parse_youtube_meta(meta_path: pathlib.Path) -> tuple[str, str, list[str]]:
     raw = meta_path.read_text(encoding="utf-8")
     if "TÍTULO:" not in raw or "DESCRIPCIÓN:" not in raw:
         raise ValueError(f"Formato inválido en {meta_path}: faltan cabeceras TÍTULO: / DESCRIPCIÓN:")
     after_title = raw.split("TÍTULO:", 1)[1]
     title_block, desc_block = after_title.split("DESCRIPCIÓN:", 1)
     title = " ".join(ln.strip() for ln in title_block.splitlines() if ln.strip())
-    description = desc_block.strip()
+
+    default_tags = [
+        "Rust",
+        "Rust 2024",
+        "Curso de Rust",
+        "Programación",
+        "C++",
+        "Jesús Conde",
+        "videotutoriales.com",
+    ]
+    if "ETIQUETAS:" in desc_block:
+        desc_part, tags_part = desc_block.split("ETIQUETAS:", 1)
+        description = desc_part.strip()
+        tags = [t.strip() for t in tags_part.replace("\n", ",").split(",") if t.strip()]
+        if not tags:
+            tags = default_tags
+    else:
+        description = desc_block.strip()
+        tags = default_tags
 
     if len(title) > 100:
         raise ValueError(f"El título supera 100 caracteres ({len(title)}): {title}")
@@ -47,7 +65,7 @@ def parse_youtube_meta(meta_path: pathlib.Path) -> tuple[str, str]:
             raise ValueError(f"Prohibido '<' o '>' en {field_name} para YouTube Studio (<={lt}, >={gt}).")
     if PORTAL_URL not in description:
         raise ValueError(f"Falta el enlace obligatorio al portal central {PORTAL_URL} en la descripción.")
-    return title, description
+    return title, description, tags
 
 
 def probe_mp4(video_path: pathlib.Path) -> dict:
@@ -125,7 +143,7 @@ def main() -> None:
     if not token_path.exists():
         raise FileNotFoundError(f"No existe token YouTube OAuth: {token_path}")
 
-    title, description = parse_youtube_meta(meta_path)
+    title, description, tags = parse_youtube_meta(meta_path)
     vstats = probe_mp4(video_path)
     print(
         f"[MP4 OK] {video_path.name} | {vstats['width']}x{vstats['height']} @ {vstats['fps']} | "
@@ -145,18 +163,7 @@ def main() -> None:
         "snippet": {
             "title": title,
             "description": description,
-            "tags": [
-                "Rust",
-                "Rust 2024",
-                "Curso de Rust",
-                "Lifetimes",
-                "Programación",
-                "C++",
-                "Borrow Checker",
-                "Zero Copy",
-                "Jesús Conde",
-                "videotutoriales.com",
-            ],
+            "tags": tags,
             "categoryId": ch_defaults["categoryId"],
             "defaultLanguage": ch_defaults["defaultLanguage"],
             "defaultAudioLanguage": ch_defaults["defaultAudioLanguage"],
