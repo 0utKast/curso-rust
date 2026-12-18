@@ -2,6 +2,7 @@
 
 Proyecto verificado en **Rust 2024 Edition** correspondiente al **Episodio 50** del [Curso de Rust de Jesús Conde](https://www.youtube.com/playlist?list=PLEtcGQaT56cjyWtocSmiJk81Fibbsj1Do).
 
+- **Vídeo en YouTube (4K60):** [Episodio 50 — Utility Traits y Operadores std::ops](https://youtu.be/E4MbQ2-duRg)
 - **Portal Central:** [https://videotutoriales.com/](https://videotutoriales.com/)
 - **Repositorio Principal:** [https://github.com/0utKast/curso-rust](https://github.com/0utKast/curso-rust)
 
