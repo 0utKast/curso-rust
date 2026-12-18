@@ -1,0 +1,8 @@
+[package]
+name = "ep050_utility_traits_y_operadores"
+version = "0.1.0"
+edition = "2024"
+description = "Episodio 50 del Curso de Rust: clausulas where, blanket implementations, Drop, Deref, From/Into, AsRef/Borrow y operadores std::ops."
+license = "MIT"
+
+[dependencies]

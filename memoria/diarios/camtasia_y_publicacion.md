@@ -46,3 +46,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `camtasi
 - **Causa Raíz:** anim_drawnperfectrectangle.svg dibuja el trazado entre 10% y 90% del viewBox 100x100 (80% util), por lo que escalar por 960x540 encogia el borde hacia dentro. Ademas, Camtasia envuelve borderColor* y scale/translation editados en UI como dicts {defaultValue, interp:'eioe'}.
 - **Solución Determinista:** Aplicar SVG_INNER_RATIO = 0.80 (dividiendo ancho/alto por 768.0 y 432.0 en make_rect_callout), animar Zoom & Pan en Track 2 con compute_safe_zoom_pan() y attach_zoom_pan_animations() (animationTracks.visual + keyframes interp='eioe'), proyectar Track 3 via transform_rect_for_zoom() sobre mesetas estables de zoom y usar _num() en auditar_tscproj_rust.py para desempaquetar defaultValue en parámetros editados manualmente en UI.
 - **Evidencia de Verificación (Provenance):** Inspeccion directa de anim_drawnperfectrectangle.svg + BlendModePreview.tscproj + auditar_tscproj_rust.py (0 errores) + verify_immutability.py + 7 hojas ep049_zoom_proof_01..07.jpg verificadas visualmente. | Recurrencia #2 (2026-12-17): Validado en vivo en Camtasia por Jesús Conde (Ep 049): el uso de Zoom & Pan en placas de código hace el seguimiento mucho más claro; adoptado como estándar exitoso para futuros episodios.
+
+---
+
+## [RUST-EP-011] Calibración geométrica de tarjetas conceptuales Nano Banana 3 y limpieza de cabeceras en Ep. 050
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-18`
+- **Ámbito:** `camtasia_y_publicacion`
+- **Entorno / Herramientas:** `Windows 11, Rust 2024 Edition, Python 3.13, Camtasia 10.0 (3840x2160 @ 60 fps), Nano Banana 3 + Chromium DOM + ElevenLabs PVC + Scribe`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Los recuadros SVG de callouts en diapositivas conceptuales aparecen desplazados hacia arriba-izquierda o cortando textos respecto a las tarjetas reales en las hojas de prueba; y auditar_tscproj_rust.py rechaza metadatos_youtube_ep050.txt por '<' y '>' presentes en la cabecera del archivo.
+- **Trampa Semántica (Hipótesis Descartadas):** Confiar en coordenadas aproximadas a ojo sobre hojas cuadrícula de diapositivas conceptuales Nano Banana 3 o incluir '<'/'<=' en líneas de comentario/cabecera dentro de metadatos_youtube_epNNN.txt asumiendo que solo cuenta en el título o descripción.
+- **Causa Raíz:** La estimación visual de coordenadas sobre miniaturas con rejilla provoca desplazamientos de 40 a 100 px respecto a los bordes reales generados por Nano Banana 3 en 3840x2160; además, el auditor de metadatos de YouTube cuenta cualquier '<' o '>' incluso en cabeceras descriptivas (por ejemplo '<= 100').
+- **Solución Determinista:** Medir programáticamente los paneles reales sobre los PNG 4K (perfil horizontal/vertical de luminancia frente al fondo local, añadiendo ~16-20 px de margen exterior) para calcular los rect_4k conceptuales de cada callout a escala 1.00, y generar hojas de prueba epNNN_zoom_proof_*.jpg combinando Zoom & Pan simulado + recuadros 0.80 proyectados antes de auditar el .tscproj con auditar_tscproj_rust.py. Asimismo, mantener los encabezados de metadatos_youtube_*.txt libres de '<', '>', '<=' o '->'.
+- **Evidencia de Verificación (Provenance):** Episodio 050: cargo test (8 passed, 0 failed), cargo clippy --all-targets -- -D warnings (0 warnings), 26 slides 4K (12 código con code_overflow=0px y term_overflow=0px + 14 conceptuales con rectángulos medidos), locución 1632.24 s + Scribe 1639.94 s, 9 hojas ep050_zoom_proof_01..09.jpg verificadas visualmente sin recortes ni solapamientos, y python scripts/auditar_tscproj_rust.py con 0 errores tanto en 050_CursoRust_UtilityTraits_y_Operadores.tscproj como en metadatos_youtube_ep050.txt.
