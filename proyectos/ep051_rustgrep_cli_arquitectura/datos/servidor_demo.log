@@ -1,0 +1,12 @@
+2026-12-19 08:00:01 INFO  Arrancando servicio api-gateway v2.4.0
+2026-12-19 08:00:03 INFO  Escuchando conexiones TCP en 0.0.0.0:8080
+2026-12-19 08:01:12 WARN  Latencia elevada en pool de base de datos: 420ms
+2026-12-19 08:01:45 ERROR Timeout al conectar con replica-02 tras 3000ms
+2026-12-19 08:02:09 INFO  Reintento automatico exitoso contra replica-01
+2026-12-19 08:03:18 error Cabecera X-Request-Id ausente en cliente legado
+2026-12-19 08:04:00 -WARN Etiqueta heredada: modo degradado temporal
+2026-12-19 08:04:33 INFO  Cache de sesiones refrescada (1248 entradas)
+2026-12-19 08:05:11 Error Certificado TLS proximo a expirar en 7 dias
+2026-12-19 08:05:44 WARN  Cola de trabajos al 82% de capacidad
+2026-12-19 08:06:20 ERROR Fallo al persistir evento de auditoria en disco
+2026-12-19 08:07:02 INFO  Healthcheck global OK en 14ms

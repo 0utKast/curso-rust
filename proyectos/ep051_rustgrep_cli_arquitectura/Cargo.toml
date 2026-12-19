@@ -1,0 +1,7 @@
+[package]
+name = "rustgrep"
+version = "0.1.0"
+edition = "2024"
+description = "Episodio 051 del Curso de Rust: CLI rustgrep (Parte 1) - arquitectura main.rs/lib.rs, argumentos, I/O y manejo de errores."
+
+[dependencies]
