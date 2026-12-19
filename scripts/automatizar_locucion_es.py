@@ -265,6 +265,34 @@ def transcribe_scribe_words(api_key: str, mp3_path: Path, out_json: Path) -> Non
     print(f"[SCRIBE OK] {out_json.name}")
 
 
+PHONETIC_RULES = [
+    (re.compile(r"\bc\s+m[aá]s\s+m[aá]s\b", re.I), "Sustituir 'C más más' por 'C plus plus'"),
+    (re.compile(r"c\+\+", re.I), "Sustituir 'C++' literal por 'C plus plus'"),
+    (re.compile(r"\bpunto\s+(?:rs|py|log|toml|esp|esm|esl|psc|pex|ba2|bgsm|dds|md|json|txt)\b", re.I), "Extensión sin deletreo aislado (ej. '\"punto erre ese\",' o describir naturalmente)"),
+    (re.compile(r"\bhache\b", re.I), "Escribir 'ache' sin h inicial"),
+    (re.compile(r"\b(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+coma\s+(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b", re.I), "Usar 'punto' en decimales, nunca 'coma'"),
+    (re.compile(r"\b(?:fijaos|observad|ved|ten[eé]is|ven[ií]s|pod[eé]is|vuestr[oa]s?)\b", re.I), "Trato directo en singular ('tú'), prohibido plural 'vosotros'"),
+    (re.compile(r"\b(?:el\s+famoso|la\s+famosa)\b", re.I), "Evitar muletilla 'el famoso / la famosa'"),
+    (re.compile(r"\braii\b", re.I), "Sustituir 'RAII' por '\"erre a i i\",' (evita pronunciación 'Ray')"),
+    (re.compile(r"\butf\s+ocho\b", re.I), "Escribir 'UTF-8' directamente"),
+    (re.compile(r"\bu\s+size\b", re.I), "Escribir 'u-size' con guion"),
+    (re.compile(r"\brast\s+c[eé]\b", re.I), "Escribir 'el compilador de Rust' o 'rast-cé' con guion"),
+    (re.compile(r"\b[a-z][a-z0-9]*_[a-z0-9_]+\b"), "Evitar identificadores snake_case literales en locución"),
+]
+
+
+def validate_phonetics(text: str) -> List[str]:
+    """Valida reglas maestras fonéticas y editoriales antes de sintetizar audio."""
+    issues: List[str] = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        for pat, msg in PHONETIC_RULES:
+            for m in pat.finditer(line):
+                issues.append(f"L{line_no}: '{m.group(0)}' -> {msg}")
+    return issues
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Síntesis ElevenLabs Jesús Conde (eleven_multilingual_v2) + Scribe.")
     parser.add_argument("--input", required=True, help="Ruta a locucion_elevenlabs_*.txt")
@@ -273,11 +301,20 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="Regenerar bloques ya cacheados.")
     parser.add_argument("--dry-run", action="store_true", help="Simula cortes y caracteres sin llamar a la API.")
     parser.add_argument("--scribe", action="store_true", help="Genera marcas palabra por palabra con ElevenLabs Scribe.")
+    parser.add_argument("--skip-phonetic-check", action="store_true", help="Omite validación fonética automática (solo emergencias).")
     args = parser.parse_args()
 
     input_path = Path(args.input).resolve()
     if not input_path.exists():
         raise FileNotFoundError(f"No existe {input_path}")
+
+    raw_text = input_path.read_text(encoding="utf-8")
+    if not args.skip_phonetic_check:
+        issues = validate_phonetics(raw_text)
+        if issues:
+            report = "\n".join(f"  - {it}" for it in issues)
+            raise ValueError(f"[PHONETICS FAIL] Se encontraron {len(issues)} incumplimientos en {input_path.name}:\n{report}")
+        print(f"[PHONETICS OK] {input_path.name} cumple todas las reglas fonéticas y editoriales.")
 
     ep_dir = input_path.parent
     paragraphs = parse_paragraphs(input_path)
