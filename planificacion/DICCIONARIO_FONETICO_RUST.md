@@ -24,6 +24,8 @@ Este diccionario evita pronunciaciones literales erróneas en español, sinalefa
 | Término en Código / Texto | Escritura Obligatoria en `locucion_elevenlabs_*.txt` | Nota Didáctica / Trampa Evitada |
 | :--- | :--- | :--- |
 | **`C++`** | **`C plus plus`** | **PROHIBIDO** `C más más`, `C mas mas` y `C++` literal |
+| **`WebGPU`** | **`Web Ge Pe U`** | Sin transcribir, ElevenLabs pronuncia *"Web Ye pe u"* |
+| **`wgpu` / `WGSL` / `W3C`** | **`"uve doble ge pe u",`** / **`"uve doble ge ese ele",`** / **`"uve doble tres ce",`** | Aislamiento obligatorio con comillas dobles y coma |
 | **`RAII`** | **`"erre a i i",`** | Sin deletrear, ElevenLabs pronuncia *"Ray"* |
 | **`.rs`** | **`"punto erre ese",`** (o `"punto erre ese".`) | Prohibido `punto rs`; comillas + coma evitan sinalefas |
 | `Rust` / `rustc` | `Rust` / **`el compilador de Rust`** (o `rast-cé` con guion) | Prohibido `rast cé` sin guion |

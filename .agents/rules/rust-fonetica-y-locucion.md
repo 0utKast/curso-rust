@@ -10,6 +10,7 @@ description: "Reglas de locución en español con ElevenLabs (voz Jesús Conde P
    - **Prohibido** usar `eleven_v4` con esta voz. **Prohibido** borrar, renombrar o modificar esta voz.
 2. **Normas maestras obligatorias (`elevenlabs-fonetica-es-en.md`, globales + validador en `scripts/automatizar_locucion_es.py`):**
    - **`C++` siempre escrito `C plus plus`:** **PROHIBIDO** escribir `C más más`, `C mas mas` o `C++` literal en `locucion_elevenlabs_*.txt`.
+   - **`WebGPU` siempre escrito `Web Ge Pe U`** (evita que ElevenLabs pronuncie *"Web Ye pe u"*), y para los términos asociados: **`wgpu`** → `"uve doble ge pe u",`, **`WGSL`** → `"uve doble ge ese ele",` y **`W3C`** → `"uve doble tres ce",`.
    - **Comillas dobles + coma obligatoria (`"...",`) en toda sigla o extensión deletreada** (evita sinalefas y fusiones con la palabra siguiente): `.rs` -> **`"punto erre ese",`** (o `"punto erre ese".` al final de oración), `RAII` -> **`"erre a i i",`** (evita que pronuncie *"Ray"*).
    - **Letra `H` siempre escrita `ache`** (nunca `hache`).
    - **Decimales y versiones siempre con `punto`** (nunca *«coma»*): `cero punto cero cero`, `cero punto cero seis`.

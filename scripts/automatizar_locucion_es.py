@@ -268,6 +268,10 @@ def transcribe_scribe_words(api_key: str, mp3_path: Path, out_json: Path) -> Non
 PHONETIC_RULES = [
     (re.compile(r"\bc\s+m[aá]s\s+m[aá]s\b", re.I), "Sustituir 'C más más' por 'C plus plus'"),
     (re.compile(r"c\+\+", re.I), "Sustituir 'C++' literal por 'C plus plus'"),
+    (re.compile(r"\bwebgpu\b", re.I), "Sustituir 'WebGPU' por 'Web Ge Pe U' (evita pronunciación 'Web Ye pe u')"),
+    (re.compile(r"\bwgpu\b", re.I), "Sustituir 'wgpu' por '\"uve doble ge pe u\",'"),
+    (re.compile(r"\bwgsl\b", re.I), "Sustituir 'WGSL' por '\"uve doble ge ese ele\",'"),
+    (re.compile(r"\bw3c\b", re.I), "Sustituir 'W3C' por '\"uve doble tres ce\",'"),
     (re.compile(r"\bpunto\s+(?:rs|py|log|toml|esp|esm|esl|psc|pex|ba2|bgsm|dds|md|json|txt)\b", re.I), "Extensión sin deletreo aislado (ej. '\"punto erre ese\",' o describir naturalmente)"),
     (re.compile(r"\bhache\b", re.I), "Escribir 'ache' sin h inicial"),
     (re.compile(r"\b(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+coma\s+(?:cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b", re.I), "Usar 'punto' en decimales, nunca 'coma'"),

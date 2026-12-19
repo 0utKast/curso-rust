@@ -8,7 +8,7 @@ Archivo de memoria procedimental preventiva (*Capa L0*). Mantener siempre compac
 3. **Producción Visual Híbrida 4K (`3840x2160`):**
    - Usar **Nano Banana 3** únicamente para portadas, diagramas conceptuales, memoria Stack/Heap, comparativas C/C++ vs. Rust y tarjetas de desafío (con QA obligatorio en hojas `2x2`).
    - Todo código Rust y salida de `cargo` se renderiza de forma determinista desde los `.rs` verificados usando `scripts/render_code_slides_4k.py`.
-4. **Voz Jesús Conde inviolable:** Sintetizar siempre con el PVC `Ktc4t7ceezAxKSLnym7E` y el modelo `eleven_multilingual_v2` (nunca `eleven_v4`), más Scribe palabra a palabra. Prohibido borrar, renombrar o modificar esa voz.
+4. **Voz Jesús Conde inviolable y fonética obligatoria:** Sintetizar siempre con el PVC `Ktc4t7ceezAxKSLnym7E` y el modelo `eleven_multilingual_v2` (nunca `eleven_v4`), más Scribe palabra a palabra. **Antes de generar cualquier audio**, leer y cumplir íntegramente `~/.gemini/config/rules/elevenlabs-fonetica-es-en.md` y `.agents/rules/rust-fonetica-y-locucion.md`, pasando `validate_phonetics` en verde en `scripts/automatizar_locucion_es.py` (`C plus plus`, `Web Ge Pe U`, `"erre a i i",`, `"punto erre ese",`, decimales con `punto`). Prohibido borrar, renombrar o modificar esa voz.
 5. **Camtasia 10.0 (`3840x2160 @ 60 fps`):** 5 pistas estándar, transición `GradientWipe`, muestreo PIL de color nativo de la lámina para enmarcados, `rangeEnd = len(text.encode("utf-8"))`, y edición quirúrgica *in-place* con `.backup` tras la entrega inicial.
 6. **YouTube Studio y Portal Central:** Verificar **`0` caracteres `<` y `>`** en títulos/descripciones de YouTube (sustituir `->` por `→` y evitar genéricos literales `<T>`). Incluir siempre `https://videotutoriales.com/`.
 
