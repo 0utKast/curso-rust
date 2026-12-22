@@ -76,3 +76,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `camtasi
 - **Causa Raíz:** Al pasar un subconjunto no contiguo de líneas a union_code_box (por ejemplo [157, 164] saltando la línea 158 más larga), el borde derecho corta líneas intermedias; y la detección de borde en tarjetas con subtítulo cercano a la fila 1 requiere perfil horizontal/vertical explícito para clavar y1/y2.
 - **Solución Determinista:** Ejecutar primero el script de medición geométrica sobre los PNG 4K (perfil de luminancia frente al fondo local, afinando cualquier card cuyo título o brillo superior desplace el tope) y verificar todas las hojas ep051_zoom_proof_*.jpg; usar union_code_box sobre el rango completo de líneas resaltadas (157..164 en slide_15) y enfocar siempre el panel TERMINAL durante referencias a tests que no están en la ventana superior de código (slide_22).
 - **Evidencia de Verificación (Provenance):** Episodio 051 (rustgrep Parte 1): cargo test (8 passed, 0 failed), cargo clippy --all-targets -- -D warnings (0 warnings), 4 demos CLI verificadas, capturas reales antipatron_expect (exit 101) y warning_must_use, locución 1761.35 s + Scribe 3626 palabras, 26 slides 4K (12 código con 0px overflow + 14 conceptuales QA ok), 9 hojas ep051_zoom_proof_01..09.jpg verificadas visualmente sin cortes ni phantom references, listo para auditoría y exportación MP4 en Camtasia.
+
+---
+
+## [RUST-EP-014] Produccion Ep. 052 rustgrep v2 (TDD, env::var, io::Write): lotes 5+5+4, precheck de tarjetas y 3 mesetas Zoom & Pan en codigo extenso
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-22`
+- **Ámbito:** `camtasia_y_publicacion`
+- **Entorno / Herramientas:** `Windows 11, PowerShell 5.1, Rust 2024 Edition, Camtasia 10.0 4K@60fps, ElevenLabs eleven_multilingual_v2 + Scribe`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Produccion completa del Episodio 052 (Proyecto CLI rustgrep Parte 2: TDD, variables de entorno, stderr y io::Write) con 26 laminas hibridas 4K, audio de 31:38 min y proyecto Camtasia 4K@60fps.
+- **Trampa Semántica (Hipótesis Descartadas):** Usar env::set_var en tests paralelos o env::var().is_ok() para booleanos; confiar en el ROI automatico de find_border_box sin precheck visual en glow de tarjetas adyacentes (slide_03 b4/b5, slide_12 stderr_mid/result, slide_26 gh/portal); aceptar un diagrama conceptual de IA sin verificar la firma exacta de retorno.
+- **Causa Raíz:** env::set_var paso a ser unsafe en Rust 2024 (error[E0133]), .is_ok() en env::var evalua '0'/'false' como true, lanzar 14 image-generator simultaneos provoca HTTP 429, y el diagrama IA de slide_19 simplifico Result<ResumenEjecucion, Box<dyn Error>> a Result<(), ...>.
+- **Solución Determinista:** Batch de Nano Banana 3 en 5+5+4 (0 errores 429). Crate rustgrep v2 con Config::build_with_env(args, Option<&str>) (precedencia CLI -i/-s > RUSTGREP_IGNORE_CASE > false, 0 unsafe), interpretar_booleano_entorno (sin .is_ok()), y run_with_writers<WOut: Write, WErr: Write> con stdout/stderr separados y probados en memoria con Vec<u8>. Precheck visual 4K con ep052_card_precheck_*.jpg + ajuste de bordes simetricos antes del montaje, 3 mesetas Zoom & Pan (max_zoom 2.45) en slide_20, y validacion fonetica previa + auditoria Scribe (TOTAL_PHONETIC_VIOLATIONS=0).
+- **Evidencia de Verificación (Provenance):** Ep. 052: cargo test 10 passed/0 failed (exit 0); cargo clippy --all-targets -- -D warnings (exit 0); tdd_paso1_rojo.rs exit 101 y error_e0133_set_var.rs E0133 capturados; validate_phonetics [PHONETICS OK] y Scribe TOTAL_PHONETIC_VIOLATIONS=0 (3859 palabras, 1898.01s); 12/12 code slides 0px overflow; qa_sheet_01..07 y ep052_zoom_proof_01..09 inspeccionados; auditar_tscproj_rust.py exit 0 (0 errores, 0 '<', 0 '>').

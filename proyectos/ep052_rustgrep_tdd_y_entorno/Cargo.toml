@@ -1,0 +1,7 @@
+[package]
+name = "rustgrep"
+version = "0.1.0"
+edition = "2024"
+description = "Episodio 052 del Curso de Rust: CLI rustgrep (Parte 2) - TDD, variables de entorno, stderr vs stdout y testabilidad con io::Write."
+
+[dependencies]
