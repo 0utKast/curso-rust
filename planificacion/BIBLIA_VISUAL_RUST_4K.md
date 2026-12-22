@@ -38,3 +38,22 @@ Por ello, `CursoRust` adopta una división estricta en dos capas:
    - Ortografía en español sin caracteres corruptos ni palabras inventadas.
    - Coherencia visual con la narración del bloque.
    - Contraste suficiente para que el muestreo automático `PIL` de Camtasia encuentre un color de acento nativo legible.
+
+---
+
+## 5. Ley de Ritmo Visual Dinámico y Portada Breve (Obligatoria)
+- **Portada (`slide_01`):** máximo **`15–25 s` totales** (incluidos los `8 s` de intro musical). En cuanto la locución empieza a presentar objetivos, herramientas o estructura del episodio, debe cambiar a escenas ilustrativas sincronizadas con Scribe.
+- **Cadencia objetivo:** golpe visual cada **`15–35 s`** en bloques conceptuales.
+- **Tope duro auditado:** ninguna lámina estática (sin keyframes de Zoom & Pan) puede exceder **`45 s`** de diseño (bloqueo automático en `auditar_tscproj_rust.py` a **`> 48.0 s`**, y **`> 25.0 s`** en portada).
+
+---
+
+## 6. Ley de Variedad Visual y Narrativa Ilustrada (Anti-Fatiga PowerPoint)
+- **Prohibición de monotonía:** jamás encadenar láminas conceptuales con el mismo patrón de cuadrícula oscura de tarjetas rectangulares.
+- **5 arquetipos visuales en rotación obligatoria:**
+  1. **Escena 3D estilo Pixar:** Ferris, desarrolladores y robots expresivos en talleres cálidos, bibliotecas o laboratorios luminosos (continuidad estética con los vídeos clásicos Ep. 42–48 del canal).
+  2. **Viñeta de cómic (`2–3` paneles):** ideal para contrastes rápidos, carreras de datos, trampas como `.is_ok()` o causas y efectos.
+  3. **Split-screen editorial + objeto/personaje 3D:** texto breve y tipografía limpia a un lado, metáfora 3D al otro.
+  4. **Diagrama técnico o de flujo:** reservado únicamente a arquitectura, precedencia, tuberías y *pipelines*.
+  5. **Placas deterministas de código y terminal (`render_code_slides_4k.py`)** con Zoom & Pan animado.
+- **Variación lumínica y cromática armónica:** alternar fondos cálidos de madera/estudio, azules luminosos de laboratorio, composiciones tipo cómic de alto contraste y pizarra oscura para código y diagramas.

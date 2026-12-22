@@ -117,6 +117,25 @@ def audit_tscproj(tscproj_path: pathlib.Path) -> int:
                     if kt < 0 or ke > du or ke < kt:
                         errors.append(f"Track 2 id={m['id']} {pk} keyframe fuera de [0..{du}] ({kt}..{ke})")
 
+    for idx, m in enumerate(t2_medias):
+        dur_s = m["duration"] / EDIT_RATE
+        ident = m.get("attributes", {}).get("ident", "")
+        params = m.get("parameters", {})
+        has_zoom = any(
+            isinstance(params.get(pk), dict) and "keyframes" in params.get(pk, {})
+            for pk in ("scale0", "scale1", "translation0", "translation1")
+        )
+        if idx == 0 and dur_s > 25.0:
+            errors.append(
+                f"Portada (Track 2[0]) demasiado larga ({dur_s:.1f}s > 25.0s): "
+                "prohibido enumerar contenidos sobre portada fija"
+            )
+        if not has_zoom and dur_s > 48.0:
+            errors.append(
+                f"Track 2 id={m['id']} ({ident}) estática demasiado larga ({dur_s:.1f}s > 48.0s): "
+                "dividir en golpes visuales o aplicar Zoom & Pan"
+            )
+
     def _num(v: object, default: float = 0.0) -> float:
         if isinstance(v, (int, float)):
             return float(v)

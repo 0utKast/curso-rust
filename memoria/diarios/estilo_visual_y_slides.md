@@ -46,3 +46,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `estilo_
 - **Causa Raíz:** Slide 11 solo mostraba src/lib.rs corregido (sin terminal ni diagnostico Clippy) y mantenia zoom y subrayado sobre el codigo limpio mientras el audio explicaba needless_lifetimes, causando desconcierto al espectador al buscar una advertencia ausente en pantalla.
 - **Solución Determinista:** Aplicar la regla Zero Phantom Reference: siempre que la locucion mencione una salida de cargo/clippy o variante alternativa sobre codigo ya corregido, capturar la salida real en capturas_cargo/, incluir panel TERMINAL CARGO con term_overflow_px == 0 manteniendo fijas las coordenadas del codigo superior, y anadir un segundo keyframe de Zoom & Pan hacia la terminal con callouts proyectados sobre el diagnostico real.
 - **Evidencia de Verificación (Provenance):** Captura real cargo clippy needless_lifetimes en temp crate, render slide_11 con code_overflow=0px y term_overflow=0px (coordenadas L36-L38 identicas [218,1164..1317,2011]), auditar_tscproj_rust.py (0 errores), verify_immutability_1213.py OK y verificacion visual de slide11_clippy_proof.jpg.
+
+---
+
+## [RUST-EP-015] Leyes obligatorias de Portada Breve (<=25s), Ritmo Dinamico (<=45s) y Variedad Visual Pixar/Viñetas + Rediseno Ep. 052 (40 golpes)
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-22`
+- **Ámbito:** `estilo_visual_y_slides`
+- **Entorno / Herramientas:** `Windows 11, CursoRust (Rust 2024), Nano Banana 3, Camtasia 10.0 4K@60fps`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** Feedback de Jesus sobre Ep. 052: portada fija de 90.8s enumerando contenidos y repeticion monotona de cuadriculas oscuras de tarjetas tipo PowerPoint en lugar de variedad con escenas Pixar, viñetas y split-screen (como Ep. 42-48).
+- **Trampa Semántica (Hipótesis Descartadas):** Dejar la portada fija durante toda la introduccion hablada (90.8s) enumerando bloques futuros; encadenar plantillas oscuras identicas tipo PowerPoint generando fatiga visual; no incluir umbrales automaticos de ritmo en auditar_tscproj_rust.py.
+- **Causa Raíz:** Falta de limites duros de permanencia por lamina en portada y en auditoria automatica, y abuso de un unico arquetipo de cuadricula oscura de tarjetas rectangulares en laminas conceptuales.
+- **Solución Determinista:** Elevadas dos leyes obligatorias en AGENTS.md, .agents/rules/rust-estilo-visual-4k.md, planificacion/BIBLIA_VISUAL_RUST_4K.md y bloqueos automaticos en scripts/auditar_tscproj_rust.py (portada >25.0s y estaticas >48.0s). Rehacer Ep. 052 con 40 golpes visuales: portada recortada a 21.78s + 4 escenas iniciales (Pixar puente v1->v2, viñeta TDD/Rust 2024, lab stdout/stderr/io::Write, split robot 10/10), 18 nuevas escenas Pixar/viñetas/split-screen en lotes 5+5+4+4, biblioteca calida con pan, 12 placas deterministas de codigo, 17/17 animaciones Zoom & Pan y 0 errores de auditoria.
+- **Evidencia de Verificación (Provenance):** Antes: auditar_tscproj_rust.py fallo con 15 errores (portada 90.8s y 14 laminas estaticas >48s). Despues: 40 PNGs 4K (qa_sheet_01..10 inspeccionados), Track2=40, Track3=79, 17/17 Zoom & Pan (ep052_zoom_proof_01..09 inspeccionados), y auditar_tscproj_rust.py exit 0 (0 errores, 0 '<', 0 '>').
