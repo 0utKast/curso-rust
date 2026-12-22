@@ -61,3 +61,18 @@ Descubrimientos técnicos verificados y trampas semánticas del ámbito `estilo_
 - **Causa Raíz:** Falta de limites duros de permanencia por lamina en portada y en auditoria automatica, y abuso de un unico arquetipo de cuadricula oscura de tarjetas rectangulares en laminas conceptuales.
 - **Solución Determinista:** Elevadas dos leyes obligatorias en AGENTS.md, .agents/rules/rust-estilo-visual-4k.md, planificacion/BIBLIA_VISUAL_RUST_4K.md y bloqueos automaticos en scripts/auditar_tscproj_rust.py (portada >25.0s y estaticas >48.0s). Rehacer Ep. 052 con 40 golpes visuales: portada recortada a 21.78s + 4 escenas iniciales (Pixar puente v1->v2, viñeta TDD/Rust 2024, lab stdout/stderr/io::Write, split robot 10/10), 18 nuevas escenas Pixar/viñetas/split-screen en lotes 5+5+4+4, biblioteca calida con pan, 12 placas deterministas de codigo, 17/17 animaciones Zoom & Pan y 0 errores de auditoria.
 - **Evidencia de Verificación (Provenance):** Antes: auditar_tscproj_rust.py fallo con 15 errores (portada 90.8s y 14 laminas estaticas >48s). Despues: 40 PNGs 4K (qa_sheet_01..10 inspeccionados), Track2=40, Track3=79, 17/17 Zoom & Pan (ep052_zoom_proof_01..09 inspeccionados), y auditar_tscproj_rust.py exit 0 (0 errores, 0 '<', 0 '>').
+
+---
+
+## [RUST-EP-017] Numeracion real en laminas de codigo multi-extracto mediante custom_line_labels (fix in-place slide_21 Ep. 052)
+- **Estado:** `VERIFIED`
+- **Fecha:** `2026-12-22`
+- **Ámbito:** `estilo_visual_y_slides`
+- **Entorno / Herramientas:** `Windows 11, CursoRust (Ep. 052), Playwright + Pygments, Camtasia 10.0 4K@60fps`
+- **Ocurrencias:** `1`
+- **Regla Promovida:** `Ninguna`
+- **Síntoma / Log Exacto:** En el minuto 25:27 del Ep. 052 (slide_21_codigo_resumen_stderr.png), la locucion cita las lineas 163-171 y 222-237 de lib.rs, pero el margen izquierdo mostraba 1..47.
+- **Trampa Semántica (Hipótesis Descartadas):** Usar code_override con extractos discontinuos o multi-archivo en render_code_slides_4k.py sin custom_line_labels; o reconstruir el .tscproj desde cero para corregir una PNG cuando basta reemplazarla in-place conservando la misma geometria de 47 filas.
+- **Causa Raíz:** En slide_21 se combino code_override con dos extractos no contiguos de src/lib.rs (L163-171 y L222-237) mas src/main.rs (L1-19) pasando start_line=1, por lo que render_code_slides_4k.py renumero el margen como 1..47 en vez de la numeracion real de cada archivo.
+- **Solución Determinista:** Anadido parametro opcional custom_line_labels: list[str] | None = None a build_html_document() en scripts/render_code_slides_4k.py manteniendo data-line intacto para geometria de zoom/callouts. Regenerada in-place slide_21_codigo_resumen_stderr.png con etiquetas reales (163..171, …, 222..237, '', '', 1..19) y pestana 'src/lib.rs (L163-171, L222-237) + src/main.rs (L1-19)' sin tocar un solo byte del .tscproj guardado por Jesus (SHA-256 identico).
+- **Evidencia de Verificación (Provenance):** slide_21 renderizada con code_overflow=0px, 3840x2160 RGB PNG; ep052_slide21_fix_proof.jpg inspeccionado con los 3 callouts y Zoom & Pan reales del .tscproj guardado; SHA-256 antes y despues identico (5BBC39F15066D0CE4ABB10B5CB4E1F9987EB67DAAC68F3C97F1C0EA504CE4FA0); auditar_tscproj_rust.py exit 0 (0 errores). Verificados slide_22 (L37-82) y slide_23 (L1-12) exactos.

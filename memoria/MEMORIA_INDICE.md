@@ -7,7 +7,7 @@
 | `camtasia_y_publicacion` | 6 (6 VERIFIED / 0 PROVISIONAL) | [`camtasia_y_publicacion.md`](diarios/camtasia_y_publicacion.md) |
 | `codigo_y_toolchain` | 1 (1 VERIFIED / 0 PROVISIONAL) | [`codigo_y_toolchain.md`](diarios/codigo_y_toolchain.md) |
 | `curriculo_y_fuentes` | 2 (2 VERIFIED / 0 PROVISIONAL) | [`curriculo_y_fuentes.md`](diarios/curriculo_y_fuentes.md) |
-| `estilo_visual_y_slides` | 4 (4 VERIFIED / 0 PROVISIONAL) | [`estilo_visual_y_slides.md`](diarios/estilo_visual_y_slides.md) |
+| `estilo_visual_y_slides` | 5 (5 VERIFIED / 0 PROVISIONAL) | [`estilo_visual_y_slides.md`](diarios/estilo_visual_y_slides.md) |
 | `locucion_y_fonetica` | 3 (3 VERIFIED / 0 PROVISIONAL) | [`locucion_y_fonetica.md`](diarios/locucion_y_fonetica.md) |
 
 ## Mapa Compacto de Entradas Activas
@@ -27,3 +27,4 @@
 - `RUST-EP-014` [V x1] Produccion Ep. 052 rustgrep v2 (TDD, env::var, io::Write): lotes ...
 - `RUST-EP-015` [V x1] Leyes obligatorias de Portada Breve (<=25s), Ritmo Dinamico (<=45...
 - `RUST-EP-016` [V x1] No repetir bibliografia general en cada video: mantenerla en la d...
+- `RUST-EP-017` [V x1] Numeracion real en laminas de codigo multi-extracto mediante cust...

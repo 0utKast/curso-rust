@@ -87,6 +87,7 @@ def build_html_document(
     font_size_px: int,
     term_height_px: int = 255,
     term_font_size_px: int = 15,
+    custom_line_labels: list[str] | None = None,
 ) -> str:
     all_lines = code_text.splitlines()
     end_idx = len(all_lines) if end_line is None else min(len(all_lines), end_line)
@@ -99,6 +100,11 @@ def build_html_document(
     rendered_rows: list[str] = []
     for offset, raw_line in enumerate(slice_lines):
         lineno = start_line + offset
+        display_ln = (
+            custom_line_labels[offset]
+            if custom_line_labels is not None and offset < len(custom_line_labels)
+            else str(lineno)
+        )
         indent_len = len(raw_line) - len(raw_line.lstrip(" "))
         indent_html = html.escape(raw_line[:indent_len])
         body_part = raw_line[indent_len:]
@@ -106,7 +112,7 @@ def build_html_document(
         hl_cls = " hl" if lineno in highlight_lines else ""
         rendered_rows.append(
             f'<div class="code-row{hl_cls}" data-line="{lineno}">'
-            f'<span class="ln">{lineno:>4}</span>'
+            f'<span class="ln">{html.escape(display_ln):>4}</span>'
             f'<span class="code-line"><span class="indent">{indent_html}</span>'
             f'<span class="code-text">{line_html}</span></span>'
             f"</div>"
