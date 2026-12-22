@@ -32,3 +32,6 @@ description: "Biblia visual 4K (3840x2160) para CursoRust: división estricta en
      4. **Diagrama técnico o flujo de arquitectura** (reservado a precedencias, *pipes* y *pipelines* reales).
      5. **Placa determinista de código y terminal (`render_code_slides_4k.py`)** con Zoom & Pan animado.
    - En escenas Pixar y viñetas de cómic, **evitar recuadros SVG encima del arte** salvo que el guion señale un sub-elemento inequívoco; dejar respirar la ilustración.
+7. **Bibliografía de Autoridad sin Repetición en Vídeo (Obligatoria):**
+   - **Descripción de YouTube:** incluir **siempre** las fuentes de autoridad del episodio con sus títulos y enlaces cuando proceda.
+   - **Guion y diapositivas del vídeo:** **NO** repetir ni dedicar una lámina recurrente en cada episodio a leer la lista general de libros y autores ya presentados en episodios anteriores (genera monotonía y fatiga). En pantalla y locución solo se menciona un libro o autor cuando: (a) se incorpora una **nueva fuente** por primera vez, o (b) se atribuye una **cita o concepto concreto** extraído directamente de ese libro (sin citar números de capítulo internos).

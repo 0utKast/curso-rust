@@ -57,3 +57,10 @@ Por ello, `CursoRust` adopta una división estricta en dos capas:
   4. **Diagrama técnico o de flujo:** reservado únicamente a arquitectura, precedencia, tuberías y *pipelines*.
   5. **Placas deterministas de código y terminal (`render_code_slides_4k.py`)** con Zoom & Pan animado.
 - **Variación lumínica y cromática armónica:** alternar fondos cálidos de madera/estudio, azules luminosos de laboratorio, composiciones tipo cómic de alto contraste y pizarra oscura para código y diagramas.
+
+---
+
+## 7. Regla Editorial: No Repetir Bibliografía General en Cada Vídeo
+- **Descripción de YouTube:** mantener **siempre** las fuentes de autoridad completas del episodio (con enlaces cuando existan).
+- **En el vídeo (locución y diapositivas):** **prohibido** dedicar una lámina fija o leer en cada episodio la misma lista general de libros y autores ya mostrados en vídeos anteriores.
+- **Cuándo sí se nombra un libro en vídeo:** únicamente al introducir una **fuente nueva** por primera vez en el curso o al atribuir una **cita concreta** a su obra original (siempre sin números de capítulo internos). Si se presenta una fuente nueva, preferir una ilustración amena estilo Pixar antes que una cuadrícula seca de texto.
