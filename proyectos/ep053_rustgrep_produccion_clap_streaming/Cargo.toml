@@ -1,0 +1,10 @@
+[package]
+name = "rustgrep"
+version = "0.3.0"
+edition = "2024"
+description = "Episodio 053 del Curso de Rust: CLI de produccion rustgrep v3 con clap v4, thiserror, anyhow, BufReader y stdin."
+
+[dependencies]
+clap = { version = "4", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context"] }
+thiserror = "2"
+anyhow = "1"

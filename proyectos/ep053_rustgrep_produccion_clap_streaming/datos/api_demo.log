@@ -1,0 +1,8 @@
+2026-12-23 09:10:01 INFO  POST /v1/pagos -> 200 OK (38ms)
+2026-12-23 09:10:14 WARN  Reintento 1/3 en pasarela externa
+2026-12-23 09:10:22 ERROR Token JWT expirado para usuario id=4821
+2026-12-23 09:10:40 INFO  GET /v1/catalogo -> 200 OK (11ms)
+2026-12-23 09:11:03 error Limite de tasa excedido en IP 203.0.113.19
+2026-12-23 09:11:18 INFO  POST /v1/sesiones -> 201 Created (19ms)
+2026-12-23 09:11:45 ERROR Error de serializacion JSON en webhook #91
+2026-12-23 09:12:00 INFO  GET /health -> 200 OK (2ms)
